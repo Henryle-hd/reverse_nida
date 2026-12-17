@@ -47,7 +47,7 @@ print(info)
 info = get_basic_info("xxxxxxxx-xxxxx-xxxxx-xx", debug=True)
 ```
 
-Ward coordinates: NBS / UN OCHA ([HDX](https://data.humdata.org/dataset/cod-ab-tza)).
+Credit: ward coordinates from NBS / UN OCHA ([HDX](https://data.humdata.org/dataset/cod-ab-tza), CC BY-IGO).
 
 ### Setup Development Environment
 ```bash
