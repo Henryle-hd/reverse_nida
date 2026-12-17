@@ -21,7 +21,7 @@ setup(
     python_requires=">=3.6",
     install_requires=[],
     include_package_data=True,
-    package_data={"r_nida": ["location_files_code/*.csv"]},
+    package_data={"r_nida": ["location_files_code/*.csv", "ward_coordinates.csv"]},
     # package_data={
     #     "r_nida": ["requirements.txt"],
     # }

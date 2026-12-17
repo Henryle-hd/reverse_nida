@@ -10,6 +10,7 @@ __all__ = [
     "NidaService",
     "get_basic_info",
     "age",
+    "get_coordinates",
 ]
 
 
@@ -42,6 +43,31 @@ def _load(csv_dir: str) -> Dict[str, List[Dict[str, str]]]:
                 if row[5].isdigit():
                     wards.setdefault(row[5], []).append(dict(zip(FIELDS, row)))
     return wards
+
+
+COORDINATES_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ward_coordinates.csv")
+
+
+@functools.lru_cache(maxsize=1)
+def _coordinates() -> Dict[str, Dict]:
+    """ward code -> {LATITUDE, LONGITUDE, COORDINATE_LEVEL}."""
+    with open(COORDINATES_FILE, newline="", encoding="utf-8") as fh:
+        return {r["WARDCODE"]: {"LATITUDE": float(r["LATITUDE"]), "LONGITUDE": float(r["LONGITUDE"]),
+                                "COORDINATE_LEVEL": r["LEVEL"]} for r in csv.DictReader(fh)}
+
+
+def get_coordinates(ward_id) -> Optional[Dict]:
+    """A ward's point: its own centre (COORDINATE_LEVEL "ward") or, for a ward missing from the
+    boundary data, the centre of its district ("district"). None when the district is unknown too."""
+    code = str(ward_id).strip()
+    known = _coordinates()
+    if code in known:
+        return dict(known[code])
+    district = [v for k, v in known.items() if k[:3] == code[:3]] if len(code) == 5 else []
+    if not district:
+        return None
+    middle = lambda key: round(sorted(v[key] for v in district)[len(district) // 2], 5)
+    return {"LATITUDE": middle("LATITUDE"), "LONGITUDE": middle("LONGITUDE"), "COORDINATE_LEVEL": "district"}
 
 
 class LocationLookup:
@@ -140,6 +166,7 @@ class NidaService:
         result = {"BIRTHDATE": parse_data.get("date"), "AGE": age(parse_data.get("date")), "GENDER": gender}
         if location_data:
             result.update(location_data)
+            result.update(get_coordinates(ward_id) or {})
 
         return result
 
