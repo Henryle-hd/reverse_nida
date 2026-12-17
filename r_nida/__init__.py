@@ -74,7 +74,7 @@ class LocationLookup:
     """Locate administrative hierarchy using CSV files in `location_files_code`.
     Usage:
         lookup = LocationLookup()
-        data = lookup.get_administrative_hierarchy('35710')
+        data = lookup.get_administrative_hierarchy('xxxxx')
     """
 
     def __init__(self, csv_dir: Optional[str] = None):
@@ -140,7 +140,7 @@ class NidaService:
 
     Example:
         svc = NidaService()
-        svc.get_basic_info('19990504-35710-00001-28')
+        svc.get_basic_info('xxxxxxxx-xxxxx-xxxxx-xx')
     """
 
     def __init__(self, location_lookup: Optional[LocationLookup] = None):
@@ -189,7 +189,7 @@ def get_basic_info(nin: str, csv_dir: Optional[str] = None, debug: bool = False)
 
 if __name__ == "__main__":
     # Demo: use the convenience function
-    nin = "19990504-35710-00001-28"
+    nin = "xxxxxxxx-xxxxx-xxxxx-xx"
     info = get_basic_info(nin, debug=False)
     print(info)
 

@@ -24,23 +24,23 @@ nin_dashed = "xxxxxxxx-xxxxx-xxxxx-xx"
 nin_compact = "xxxxxxxxxxxxxxxxxxxx"
 
 # Get basic information
-info = get_basic_info("19990504-35710-00001-28")
+info = get_basic_info("xxxxxxxx-xxxxx-xxxxx-xx")
 print(info)
 # {
-#   'BIRTHDATE': '1999-05-04',
-#   'AGE': 27,
-#   'GENDER': 'MALE',
-#   'REGION': 'KAGERA',
-#   'REGIONCODE': '35',
-#   'DISTRICT': 'NGARA',
-#   'DISTRICTCODE': '357',
-#   'WARD': 'MURUSAGAMBA',
-#   'WARDCODE': '35710',
-#   'STREET': 'MURUSAGAMBA',
-#   'PLACES': 'MURUSAGAMBA',
-#   'LATITUDE': -2.88022,
-#   'LONGITUDE': 30.84307,
-#   'COORDINATE_LEVEL': 'ward',
+#   'BIRTHDATE': 'xxxx-xx-xx',
+#   'AGE': xx,
+#   'GENDER': 'xxxx',
+#   'REGION': 'xxxxxx',
+#   'REGIONCODE': 'xx',
+#   'DISTRICT': 'xxxxx',
+#   'DISTRICTCODE': 'xxx',
+#   'WARD': 'xxxxxxxxxxx',
+#   'WARDCODE': 'xxxxx',
+#   'STREET': 'xxxxxxxxxxx',
+#   'PLACES': 'xxxxxxxxxxx',
+#   'LATITUDE': -x.xxxxx,
+#   'LONGITUDE': xx.xxxxx,
+#   'COORDINATE_LEVEL': 'xxxx',
 # }
 
 # Get full information with debug
