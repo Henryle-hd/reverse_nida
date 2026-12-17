@@ -47,6 +47,8 @@ print(info)
 info = get_basic_info("xxxxxxxx-xxxxx-xxxxx-xx", debug=True)
 ```
 
+Ward coordinates: NBS / UN OCHA ([HDX](https://data.humdata.org/dataset/cod-ab-tza)).
+
 ### Setup Development Environment
 ```bash
 git clone https://github.com/Henryle-hd/reverse-nida.git
