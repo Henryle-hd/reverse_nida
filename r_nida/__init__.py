@@ -1,6 +1,7 @@
-import os
 import csv
-from typing import Optional, Dict
+import functools
+import os
+from typing import Dict, List, Optional
 
 __all__ = [
     "LocationLookup",
@@ -8,6 +9,26 @@ __all__ = [
     "NidaService",
     "get_basic_info",
 ]
+
+
+FIELDS = ["REGION", "REGIONCODE", "DISTRICT", "DISTRICTCODE", "WARD", "WARDCODE", "STREET", "PLACES"]
+
+
+@functools.lru_cache(maxsize=8)
+def _load(csv_dir: str) -> Dict[str, List[Dict[str, str]]]:
+    """ward code -> its rows (one per street), from every CSV in csv_dir."""
+    wards: Dict[str, List[Dict[str, str]]] = {}
+    for name in sorted(os.listdir(csv_dir)):
+        if not name.endswith(".csv"):
+            continue
+        with open(os.path.join(csv_dir, name), newline="", encoding="utf-8") as fh:
+            rows = csv.reader(fh)
+            next(rows, None)
+            for row in rows:
+                row = [" ".join(v.split()) for v in row[:8]] + [""] * (8 - len(row))
+                if row[5].isdigit():
+                    wards.setdefault(row[5], []).append(dict(zip(FIELDS, row)))
+    return wards
 
 
 class LocationLookup:
@@ -21,78 +42,26 @@ class LocationLookup:
         base_dir = os.path.dirname(os.path.abspath(__file__))
         self.csv_dir = csv_dir or os.path.join(base_dir, "location_files_code")
 
-    def _csv_path_for_prefix(self, prefix: str) -> str:
-        return os.path.join(self.csv_dir, f"{prefix}.csv")
+    def get_ward(self, ward_id) -> List[Dict[str, str]]:
+        """Every row (street) of a ward; empty when the ward code is unknown."""
+        return [dict(r) for r in _load(self.csv_dir).get(str(ward_id).strip(), [])]
 
     def get_administrative_hierarchy(self, ward_id, debug: bool = False) -> Optional[Dict[str, str]]:
+        """The ward's first row. For an unknown ward in a known district (first 3 digits),
+        the region and district with empty ward fields. None when neither is known."""
         ward_str = str(ward_id).strip()
-        if len(ward_str) < 2:
-            if debug:
-                print("ward_id must have at least 2 characters to select a CSV file")
-            return None
-
-        prefix = ward_str[:2]
-        csv_filename = self._csv_path_for_prefix(prefix)
-
+        rows = self.get_ward(ward_str)
+        if rows:
+            return rows[0]
+        if len(ward_str) == 5:
+            for code, district_rows in _load(self.csv_dir).items():
+                if code[:3] == ward_str[:3]:
+                    row = dict(district_rows[0])
+                    row.update(WARD="", WARDCODE="", STREET="", PLACES="")
+                    return row
         if debug:
-            print(f"Looking for CSV file: {csv_filename}")
-
-        if not os.path.exists(csv_filename):
-            if debug:
-                print(f"CSV file not found: {csv_filename}")
-            return None
-
-        try:
-            with open(csv_filename, newline="", encoding="utf-8") as fh:
-                reader = csv.DictReader(fh)
-                for row in reader:
-                    matched_key = None
-                    # scan all columns for a match (some files use POSTCODE etc)
-                    for k, v in row.items():
-                        if v is None:
-                            continue
-                        v_str = str(v).strip()
-                        if v_str == ward_str:
-                            matched_key = k
-                            break
-                        else:
-                            try:
-                                if int(v_str) == int(ward_str):
-                                    matched_key = k
-                                    break
-                            except Exception:
-                                pass
-
-                    if matched_key is not None:
-                        wardcode_val = (
-                            (row.get("WARDCODE") or row.get("PostCode") or row.get("POSTCODE") or row.get("wardcode") or row.get(matched_key) or "")
-                            .strip()
-                        )
-
-                        result = {
-                            "REGION": (row.get("REGION") or row.get("Region") or "").strip(),
-                            "REGIONCODE": (row.get("REGIONCODE") or row.get("REGION_CODE") or row.get("POSTCODE") or "").strip(),
-                            "DISTRICT": (row.get("DISTRICT") or row.get("District") or "").strip(),
-                            "DISTRICTCODE": (row.get("DISTRICTCODE") or row.get("DISTRICT_CODE") or "").strip(),
-                            "WARD": (row.get("WARD") or row.get("Ward") or "").strip(),
-                            "WARDCODE": wardcode_val,
-                            "STREET": (row.get("STREET") or row.get("Street") or "").strip(),
-                            "PLACES": (row.get("PLACES") or row.get("Places") or "").strip(),
-                        }
-
-                        if debug:
-                            print(f"Found row (matched column {matched_key}): {result}")
-
-                        return result
-
-            if debug:
-                print(f"No matching ward code {ward_str} found in {csv_filename}")
-            return None
-
-        except Exception as e:
-            if debug:
-                print(f"Error reading CSV: {e}")
-            return None
+            print(f"No matching ward code {ward_str} found in {self.csv_dir}")
+        return None
 
 
 class NidaParser:
