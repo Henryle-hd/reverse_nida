@@ -11,6 +11,7 @@ __all__ = [
     "get_basic_info",
     "age",
     "get_coordinates",
+    "get_census",
 ]
 
 
@@ -68,6 +69,24 @@ def get_coordinates(ward_id) -> Optional[Dict]:
         return None
     middle = lambda key: round(sorted(v[key] for v in district)[len(district) // 2], 5)
     return {"LATITUDE": middle("LATITUDE"), "LONGITUDE": middle("LONGITUDE"), "COORDINATE_LEVEL": "district"}
+
+
+CENSUS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ward_census.csv")
+
+
+@functools.lru_cache(maxsize=1)
+def _census() -> Dict[str, Dict]:
+    """ward code -> {CONSTITUENCY, WARD_POPULATION, WARD_MALE, WARD_FEMALE, WARD_HOUSEHOLDS}."""
+    with open(CENSUS_FILE, newline="", encoding="utf-8") as fh:
+        return {r["WARDCODE"]: {"CONSTITUENCY": r["CONSTITUENCY"], "WARD_POPULATION": int(r["POPULATION"]),
+                                "WARD_MALE": int(r["MALE"]), "WARD_FEMALE": int(r["FEMALE"]),
+                                "WARD_HOUSEHOLDS": int(r["HOUSEHOLDS"])} for r in csv.DictReader(fh)}
+
+
+def get_census(ward_id) -> Optional[Dict]:
+    """A ward's electoral constituency and 2022 census population; None when the ward is not in the census."""
+    found = _census().get(str(ward_id).strip())
+    return dict(found) if found else None
 
 
 class LocationLookup:
@@ -167,6 +186,7 @@ class NidaService:
         if location_data:
             result.update(location_data)
             result.update(get_coordinates(ward_id) or {})
+            result.update(get_census(ward_id) or {})
 
         return result
 

@@ -5,7 +5,7 @@ with open("README.md", "r", encoding="utf-8") as fh:
 
 setup(
     name="r_nida",
-    version="0.3.0",
+    version="0.4.0",
     author="Henrylee",
     author_email="henrydionizi@gmail.com",
     description="A Python package that attempts to reverse engineer how NIDA (National Identification Authority) numbers are generated and extract basic information from National Identification Numbers (NIN) without using the official NIDA API.",
@@ -21,7 +21,7 @@ setup(
     python_requires=">=3.6",
     install_requires=[],
     include_package_data=True,
-    package_data={"r_nida": ["location_files_code/*.csv", "ward_coordinates.csv"]},
+    package_data={"r_nida": ["location_files_code/*.csv", "ward_coordinates.csv", "ward_census.csv"]},
     # package_data={
     #     "r_nida": ["requirements.txt"],
     # }

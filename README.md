@@ -41,6 +41,11 @@ print(info)
 #   'LATITUDE': -x.xxxxx,
 #   'LONGITUDE': xx.xxxxx,
 #   'COORDINATE_LEVEL': 'xxxx',
+#   'CONSTITUENCY': 'xxxxxx',
+#   'WARD_POPULATION': xxxxx,
+#   'WARD_MALE': xxxxx,
+#   'WARD_FEMALE': xxxxx,
+#   'WARD_HOUSEHOLDS': xxxxx,
 # }
 
 # Get full information with debug
@@ -48,6 +53,8 @@ info = get_basic_info("xxxxxxxx-xxxxx-xxxxx-xx", debug=True)
 ```
 
 Credit: ward coordinates from NBS / UN OCHA ([HDX](https://data.humdata.org/dataset/cod-ab-tza), CC BY-IGO).
+
+Credit: constituencies and ward population from the [NBS 2022 census](https://sensa.nbs.go.tz/publication/majimbo3a.pdf).
 
 ### Setup Development Environment
 ```bash
