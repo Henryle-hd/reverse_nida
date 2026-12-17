@@ -56,6 +56,8 @@ Credit: ward coordinates from NBS / UN OCHA ([HDX](https://data.humdata.org/data
 
 Credit: constituencies and ward population from the [NBS 2022 census](https://sensa.nbs.go.tz/publication/majimbo3a.pdf).
 
+Credit: Zanzibar postcodes from [mojasky.com](https://mojasky.com/postal-zip-codes-za-mikoa-yote-tanzania/) (unofficial, 2020).
+
 ### Setup Development Environment
 ```bash
 git clone https://github.com/Henryle-hd/reverse-nida.git
