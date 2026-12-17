@@ -47,16 +47,6 @@ print(info)
 info = get_basic_info("xxxxxxxx-xxxxx-xxxxx-xx", debug=True)
 ```
 
-Other helpers:
-
-```python
-from r_nida import age, get_coordinates, LocationLookup
-
-age("1999-05-04")                 # 27
-get_coordinates("35710")          # {'LATITUDE': -2.88022, 'LONGITUDE': 30.84307, 'COORDINATE_LEVEL': 'ward'}
-LocationLookup().get_ward("35710")  # every street and place in the ward, one dict each
-```
-
 ### Setup Development Environment
 ```bash
 git clone https://github.com/Henryle-hd/reverse-nida.git
