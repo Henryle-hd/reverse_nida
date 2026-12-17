@@ -1,4 +1,5 @@
 import csv
+import datetime
 import functools
 import os
 from typing import Dict, List, Optional
@@ -8,7 +9,19 @@ __all__ = [
     "NidaParser",
     "NidaService",
     "get_basic_info",
+    "age",
 ]
+
+
+def age(birthdate: str, today: Optional[datetime.date] = None) -> Optional[int]:
+    """Whole years from birthdate (YYYY-MM-DD) to today: current year minus birth year,
+    less one if this year's birthday has not come yet. None for an invalid date."""
+    try:
+        born = datetime.date.fromisoformat(birthdate)
+    except (TypeError, ValueError):
+        return None
+    today = today or datetime.date.today()
+    return today.year - born.year - ((today.month, today.day) < (born.month, born.day))
 
 
 FIELDS = ["REGION", "REGIONCODE", "DISTRICT", "DISTRICTCODE", "WARD", "WARDCODE", "STREET", "PLACES"]
@@ -124,7 +137,7 @@ class NidaService:
 
         gender = "MALE" if str(parse_data.get("unknown", "")).startswith("2") else "FEMALE"
 
-        result = {"BIRTHDATE": parse_data.get("date"), "GENDER": gender}
+        result = {"BIRTHDATE": parse_data.get("date"), "AGE": age(parse_data.get("date")), "GENDER": gender}
         if location_data:
             result.update(location_data)
 
